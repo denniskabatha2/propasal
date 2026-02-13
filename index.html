@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>proposal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,900&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff2e63;
+            --accent: #08d9d6;
+            --bg: #020202;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Enhanced Parallax Background */
+        .bg-container {
+            position: fixed;
+            inset: -50px; /* Extra margin for parallax movement */
+            display: grid;
+            grid-template-cols: repeat(3, 1fr);
+            z-index: -2;
+            filter: brightness(0.5) saturate(1.4);
+            transition: transform 0.1s ease-out;
+        }
+
+        .bg-pane {
+            height: 110vh;
+            background-size: cover;
+            background-position: center;
+            border-right: 1px solid rgba(255, 46, 99, 0.2);
+        }
+
+        /* Vibrant Animated Glows */
+        .glow-sphere {
+            position: fixed;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(255, 46, 99, 0.15) 0%, transparent 70%);
+            filter: blur(100px);
+            z-index: -1;
+            animation: float 20s infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translate(-20%, -20%) scale(1); }
+            100% { transform: translate(40%, 40%) scale(1.2); }
+        }
+
+        /* The Card - More 3D and Vibrance */
+        .main-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.6) 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px) saturate(150%);
+            -webkit-backdrop-filter: blur(30px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 4rem 2rem;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8), 
+                        inset 0 0 20px rgba(255, 46, 99, 0.1);
+            transform-style: preserve-3d;
+        }
+
+        /* Neon Border Animation */
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(45deg, var(--primary), var(--accent), var(--primary));
+            background-size: 400%;
+            z-index: -1;
+            border-radius: 42px;
+            opacity: 0.3;
+            animation: neon 8s linear infinite;
+        }
+
+        @keyframes neon {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #fff 0%, #ff2e63 50%, #08d9d6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(255, 46, 99, 0.3));
+        }
+
+        .heart-btn {
+            font-size: 100px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 0 30px var(--primary));
+        }
+
+        .heart-btn:hover {
+            transform: scale(1.2) rotate(5deg);
+            filter: drop-shadow(0 0 50px var(--primary));
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #ff2e63, #ff6b6b);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-yes::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(255,255,255,0.2);
+            transform: rotate(45deg);
+            transition: 0.5s;
+        }
+
+        .btn-yes:hover::after {
+            left: 100%;
+        }
+
+        .success-view {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000;
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-sphere"></div>
+    
+    <div class="bg-container" id="parallax-bg">
+        <div class="bg-pane" style="background-image: url('https://i.pinimg.com/1200x/93/b2/07/93b2076863f994b68d5bd268314b8887.jpg')"></div>
+        <div class="bg-pane" style="background-image: url('https://i.pinimg.com/1200x/4a/0e/ff/4a0effd576abbd3a013ffa546e7b869d.jpg')"></div>
+        <div class="bg-pane" style="background-image: url('https://i.pinimg.com/736x/a6/fb/78/a6fb788fc3b187b43754f3a788999d16.jpg')"></div>
+    </div>
+
+    <canvas id="fireworks"></canvas>
+
+    <div class="main-overlay">
+        <div id="trigger-wrap" class="text-center">
+            <div class="heart-btn animate-bounce" onclick="showCard()">❤️</div>
+            <p class="mt-8 tracking-[0.5em] text-xs text-rose-400 font-bold uppercase">Touch to open my heart</p>
+        </div>
+
+        <div id="main-card" class="glass-card hidden opacity-0 scale-75 transition-all duration-1000">
+            <h2 class="text-rose-500 font-bold tracking-[0.4em] text-xs mb-6 uppercase">Valentine's Day 2026</h2>
+            <h1 class="text-7xl font-black mb-8 text-gradient" style="font-family: 'Playfair Display';">Always You.</h1>
+            
+            <p class="text-gray-200 text-xl mb-12 font-light leading-relaxed">
+                Every version of my future has you in it. You’re the melody I didn’t know I was humming and the best decision I’ve ever made. 
+                <br><br>
+                <span class="text-white font-bold text-3xl italic block tracking-tight">"Will you be my valentine's?"</span>
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-6 justify-center items-center">
+                <button onclick="celebrate()" class="btn-yes px-14 py-5 rounded-full font-black text-xl uppercase tracking-widest text-white shadow-2xl">YES!</button>
+                <button id="maybe-btn" onmouseover="moveButton()" class="px-10 py-4 rounded-full font-semibold text-gray-400 border border-white/10 hover:bg-white/5 transition-all">Maybe later</button>
+            </div>
+            <p id="wait-msg" class="mt-8 text-cyan-400 italic hidden animate-pulse">I will wait for you forever... 😊</p>
+        </div>
+    </div>
+
+    <div id="success-screen" class="success-view">
+        <h1 class="text-8xl font-black text-gradient mb-4 text-center px-4" style="font-family: 'Playfair Display';">The Best Decision.</h1>
+        <p class="text-3xl text-gray-400 tracking-widest font-light lowercase ">Forever yours, Dzaddy</p>
+        <div class="mt-12 h-px w-40 bg-gradient-to-r from-transparent via-rose-500 to-transparent"></div>
+    </div>
+
+    <script>
+        // Parallax Effect
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 30;
+            const y = (window.innerHeight / 2 - e.pageY) / 30;
+            document.getElementById('parallax-bg').style.transform = `translateX(${x}px) translateY(${y}px)`;
+        });
+
+        function showCard() {
+            document.getElementById('trigger-wrap').classList.add('hidden');
+            const card = document.getElementById('main-card');
+            card.classList.remove('hidden');
+            setTimeout(() => {
+                card.classList.remove('opacity-0', 'scale-75');
+                card.classList.add('opacity-100', 'scale-100');
+            }, 50);
+        }
+
+        function moveButton() {
+            const btn = document.getElementById('maybe-btn');
+            const x = Math.random() * (window.innerWidth - 200);
+            const y = Math.random() * (window.innerHeight - 100);
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+            document.getElementById('wait-msg').classList.remove('hidden');
+        }
+
+        function celebrate() {
+            document.getElementById('success-screen').style.display = 'flex';
+            startConfetti();
+        }
+
+        // Particle System
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function startConfetti() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            for (let i = 0; i < 200; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 6 + 2,
+                    color: i % 2 === 0 ? '#ff2e63' : '#08d9d6',
+                    speedY: Math.random() * 5 + 2,
+                    speedX: Math.random() * 4 - 2,
+                    opacity: 1
+                });
+            }
+            updateParticles();
+        }
+
+        function updateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, i) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                ctx.globalAlpha = p.opacity;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                if (p.y > canvas.height) p.y = -10;
+            });
+            requestAnimationFrame(updateParticles);
+        }
+    </script>
+</body>
+</html>
